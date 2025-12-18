@@ -1,0 +1,792 @@
+================================================================================
+プロのRobloxクリエイターによる
+Obby課題制作ワークフロー
+================================================================================
+
+【本ドキュメントの位置づけ】
+プロのRobloxクリエイターが本課題に取り組む場合の
+思考プロセス・作業手順・品質管理手法をまとめたもの。
+初心者が参考にすることで、プロの視点を学べる。
+
+================================================================================
+■ PHASE 0：マインドセット
+================================================================================
+
+【プロとアマチュアの違い】
+
+  アマチュア：
+    「動けばいい」「とりあえず作る」「後で直す」
+
+  プロ：
+    「なぜこう作るのか」を常に説明できる
+    「プレイヤー体験」を起点に全てを設計する
+    「保守性・拡張性」を最初から考慮する
+
+【本課題に対するプロの姿勢】
+
+  1. 課題要件は「最低ライン」である
+     → 要件を満たした上で、どこまで品質を高められるか
+
+  2. 「自分がプレイして楽しいか」を常に問う
+     → 作業者視点ではなく、プレイヤー視点
+
+  3. コードは「未来の自分へのメッセージ」
+     → 1ヶ月後に見ても理解できる命名・構造
+
+================================================================================
+■ PHASE 1：要件分析（所要時間：30分）
+================================================================================
+
+【1.1 課題要件の構造化】
+
+  まず課題文を読み込み、以下に分類する：
+
+  ┌─────────────────────────────────────────────────────────────┐
+  │ 【MUST】絶対に満たすべき要件                               │
+  ├─────────────────────────────────────────────────────────────┤
+  │ ・6種類のエリアを実装（チェックポイント/初級/中級/        │
+  │   強制移動/死亡パーツ/高ジャンプ）                        │
+  │ ・各エリア間にチェックポイント配置                        │
+  │ ・スクリプトによるギミック実装                            │
+  │ ・難易度差の明確化（初級/中級）                           │
+  └─────────────────────────────────────────────────────────────┘
+
+  ┌─────────────────────────────────────────────────────────────┐
+  │ 【SHOULD】満たすことが望ましい要件                         │
+  ├─────────────────────────────────────────────────────────────┤
+  │ ・色変更/サウンドなどのフィードバック                     │
+  │ ・動く足場や回転ギミック                                   │
+  │ ・矢印や色での方向表現                                     │
+  └─────────────────────────────────────────────────────────────┘
+
+  ┌─────────────────────────────────────────────────────────────┐
+  │ 【COULD】余裕があれば追加する要素                          │
+  ├─────────────────────────────────────────────────────────────┤
+  │ ・BGM/効果音                                               │
+  │ ・パーティクルエフェクト                                   │
+  │ ・スコア/タイム表示                                        │
+  │ ・リーダーボード                                           │
+  └─────────────────────────────────────────────────────────────┘
+
+【1.2 評価基準の逆算】
+
+  採点者が見るであろうポイントを予測：
+
+  ┌──────────────────┬─────────────────────────────────────────┐
+  │ 評価観点         │ 対策                                     │
+  ├──────────────────┼─────────────────────────────────────────┤
+  │ 動作の確実性     │ 全機能の動作テスト必須                   │
+  │ 要件の網羅性     │ チェックリストで漏れ防止                 │
+  │ コードの品質     │ 命名規則、コメント、構造化               │
+  │ ゲーム体験       │ 実際にプレイして「楽しい」と感じるか     │
+  │ ビジュアル       │ 統一感、視認性、世界観                   │
+  └──────────────────┴─────────────────────────────────────────┘
+
+【1.3 リスク分析】
+
+  ┌──────────────────┬─────────────────────────────────────────┐
+  │ リスク           │ 対策                                     │
+  ├──────────────────┼─────────────────────────────────────────┤
+  │ 時間不足         │ 優先順位を明確化、MUSTから着手           │
+  │ スクリプトエラー │ 小さく作って都度テスト                   │
+  │ 難易度調整失敗   │ 早期に他者テストを依頼                   │
+  │ データ消失       │ 定期的にローカル保存                     │
+  └──────────────────┴─────────────────────────────────────────┘
+
+================================================================================
+■ PHASE 2：設計（所要時間：1時間）
+================================================================================
+
+【2.1 プレイヤージャーニーマップ】
+
+  プレイヤーの感情曲線を設計する：
+
+  感情
+    ↑
+  高揚│                              ★ゴール達成！
+    │                         ／
+    │           ／＼      ／
+  普通│      ／    ＼  ／
+    │   ／        ＼／
+    │  ／          中級で苦戦
+  低下│／
+    └─────────────────────────────────────────→ 時間
+      初級    CP1   中級    CP2   強制   CP3   死亡   CP4   高J   ゴール
+      (成功体験)    (挑戦)       (新鮮)       (緊張)       (爽快)  (達成)
+
+  各エリアに「感情的役割」を持たせる：
+
+  ┌──────────────┬─────────────────────────────────────────────┐
+  │ エリア       │ 感情的役割                                   │
+  ├──────────────┼─────────────────────────────────────────────┤
+  │ 初級         │ 自信をつける、操作に慣れる                   │
+  │ 中級         │ 適度な挫折と達成感                           │
+  │ 強制移動     │ 新鮮さ、驚き                                 │
+  │ 死亡パーツ   │ 緊張感、集中力                               │
+  │ 高ジャンプ   │ 爽快感、パワーアップ感                       │
+  │ ゴール       │ 達成感、満足感                               │
+  └──────────────┴─────────────────────────────────────────────┘
+
+【2.2 レベルデザインドキュメント】
+
+  各エリアの詳細仕様を文書化：
+
+  ──────────────────────────────────────────────────
+  ■ 初級エリア仕様
+  ──────────────────────────────────────────────────
+  目的：プレイヤーに基本操作を習得させる
+  所要時間：20〜30秒
+  許容失敗回数：0〜1回
+
+  足場仕様：
+    - 数量：6個
+    - サイズ：6x1x6 studs
+    - 間隔：6〜7 studs（水平）
+    - 高低差：0〜1 stud
+    - 色：Neutral系（Medium stone grey）
+
+  禁止事項：
+    - タイミングジャンプ
+    - 視認しにくい足場
+    - 複数方向への分岐
+  ──────────────────────────────────────────────────
+
+  （他エリアも同様に文書化）
+
+【2.3 フォルダ構造設計】
+
+  Explorerの構造を事前に設計：
+
+  Workspace
+  ├── Areas
+  │   ├── Area_01_Beginner
+  │   │   ├── Platforms
+  │   │   │   ├── Platform_01
+  │   │   │   ├── Platform_02
+  │   │   │   └── ...
+  │   │   └── KillZone
+  │   │
+  │   ├── Area_02_Medium
+  │   │   └── Platforms
+  │   │
+  │   ├── Area_03_Conveyor
+  │   │   └── ConveyorBelts
+  │   │
+  │   ├── Area_04_Danger
+  │   │   ├── SafePlatforms
+  │   │   └── DangerParts
+  │   │
+  │   └── Area_05_JumpBoost
+  │       ├── JumpPads
+  │       └── HighPlatforms
+  │
+  ├── Checkpoints
+  │   ├── Checkpoint_01
+  │   ├── Checkpoint_02
+  │   └── ...
+  │
+  ├── SpawnLocation
+  └── Goal
+
+  ServerScriptService
+  └── GameScripts
+      ├── CheckpointManager
+      ├── KillPartHandler
+      ├── ConveyorHandler
+      └── JumpBoostHandler
+
+【2.4 命名規則の策定】
+
+  ┌──────────────┬─────────────────────────────────────────────┐
+  │ 種類         │ 命名規則                                     │
+  ├──────────────┼─────────────────────────────────────────────┤
+  │ フォルダ     │ PascalCase（Area_01_Beginner）              │
+  │ パーツ       │ PascalCase + 連番（Platform_01）            │
+  │ スクリプト   │ PascalCase（CheckpointManager）             │
+  │ 変数         │ camelCase（playerScore）                    │
+  │ 定数         │ UPPER_SNAKE_CASE（MAX_JUMP_POWER）          │
+  │ 関数         │ camelCase + 動詞（updateCheckpoint）        │
+  └──────────────┴─────────────────────────────────────────────┘
+
+【2.5 カラーパレット設計】
+
+  統一感のある配色を事前に決定：
+
+  ┌──────────────┬─────────────────┬─────────────────────────┐
+  │ 役割         │ 色              │ BrickColor              │
+  ├──────────────┼─────────────────┼─────────────────────────┤
+  │ 安全/進行OK  │ 緑              │ Bright green, Lime      │
+  │ 注意/特殊    │ 黄/オレンジ     │ Bright yellow, Neon     │
+  │ 危険/死亡    │ 赤              │ Bright red, Really red  │
+  │ チャレンジ   │ 青              │ Bright blue, Medium blue│
+  │ 特殊効果     │ 紫/シアン       │ Magenta, Cyan           │
+  │ 基本足場     │ グレー          │ Medium stone grey       │
+  │ ゴール       │ 金              │ Bright yellow + Neon    │
+  └──────────────┴─────────────────┴─────────────────────────┘
+
+================================================================================
+■ PHASE 3：プロトタイプ（所要時間：2時間）
+================================================================================
+
+【3.1 グレーボックスの作成】
+
+  最初は見た目を無視し、ゲームプレイのみに集中：
+
+  手順：
+  1. 全エリアの足場を灰色のBoxで配置
+  2. サイズと間隔のみを調整
+  3. テストプレイでゲームフローを確認
+  4. 難易度バランスを調整
+
+  ★この段階でのポイント：
+    - 色は全て同じでOK
+    - スクリプトは最低限
+    - とにかく「クリアできるか」「楽しいか」を検証
+
+【3.2 コアスクリプトの実装】
+
+  最小限のスクリプトで動作を確認：
+
+  優先順位：
+  1. Kill Part（死亡判定）
+  2. Checkpoint（リスポーン更新）
+  3. Conveyor（強制移動）
+  4. Jump Boost（ジャンプ力変更）
+
+  ★コード設計のポイント：
+
+  【悪い例：各パーツにスクリプトを直接配置】
+  Platform_01
+  └── Script（Kill処理）
+  Platform_02
+  └── Script（Kill処理）← 重複コード
+
+  【良い例：中央集約型】
+  ServerScriptService
+  └── KillPartHandler（全Kill Partを管理）
+
+  Workspace
+  └── KillParts（タグ or フォルダで管理）
+      ├── KillPart_01
+      └── KillPart_02
+
+【3.3 プロ仕様のスクリプト例】
+
+  ────────────────────────────────────────────────────────────
+  -- KillPartHandler.lua
+  -- 全ての死亡パーツを中央管理するスクリプト
+  ────────────────────────────────────────────────────────────
+  local CollectionService = game:GetService("CollectionService")
+  local TAG_KILL_PART = "KillPart"
+
+  -- Kill Partの処理を関数化
+  local function onTouched(hit)
+      local humanoid = hit.Parent:FindFirstChildOfClass("Humanoid")
+      if humanoid and humanoid.Health > 0 then
+          humanoid.Health = 0
+      end
+  end
+
+  -- タグ付きパーツに一括でイベント接続
+  local function setupKillPart(part)
+      part.Touched:Connect(onTouched)
+  end
+
+  -- 既存のKill Partをセットアップ
+  for _, part in ipairs(CollectionService:GetTagged(TAG_KILL_PART)) do
+      setupKillPart(part)
+  end
+
+  -- 後から追加されたKill Partもセットアップ
+  CollectionService:GetInstanceAddedSignal(TAG_KILL_PART):Connect(setupKillPart)
+  ────────────────────────────────────────────────────────────
+
+  利点：
+  - 1箇所を修正すれば全てに反映
+  - パーツ追加時にスクリプトコピー不要
+  - コードの重複がない
+
+【3.4 テストプレイサイクル】
+
+  プロは「作る→テスト」を極端に短いサイクルで回す：
+
+  ┌────────────────────────────────────────────────────┐
+  │  作業（5分）→ テスト（2分）→ 修正（3分）→ ...  │
+  └────────────────────────────────────────────────────┘
+
+  NGパターン：
+  「全部作ってから最後にテスト」
+  → 問題発生時の原因特定が困難
+
+================================================================================
+■ PHASE 4：実装（所要時間：3時間）
+================================================================================
+
+【4.1 エリア別実装順序】
+
+  依存関係を考慮した実装順序：
+
+  1. Kill Part（他エリアでも使用）
+  2. Checkpoint System（全エリア共通）
+  3. 初級エリア（最もシンプル）
+  4. 中級エリア（初級の拡張）
+  5. 死亡パーツエリア（Kill Partの応用）
+  6. 強制移動エリア（新規スクリプト）
+  7. 高ジャンプエリア（新規スクリプト）
+  8. ゴール（最後に配置）
+
+【4.2 チェックポイントシステムの実装】
+
+  プロ仕様の実装：
+
+  ────────────────────────────────────────────────────────────
+  -- CheckpointManager.lua
+  -- チェックポイントの中央管理
+  ────────────────────────────────────────────────────────────
+  local Players = game:GetService("Players")
+  local CollectionService = game:GetService("CollectionService")
+
+  local TAG_CHECKPOINT = "Checkpoint"
+  local DEBOUNCE_TIME = 1
+
+  -- プレイヤーごとの最終チェックポイント記録
+  local playerCheckpoints = {}
+  -- デバウンス管理
+  local debounce = {}
+
+  local function onCheckpointTouched(checkpoint)
+      return function(hit)
+          local humanoid = hit.Parent:FindFirstChildOfClass("Humanoid")
+          if not humanoid then return end
+
+          local player = Players:GetPlayerFromCharacter(hit.Parent)
+          if not player then return end
+
+          -- デバウンス処理
+          if debounce[player] then return end
+          debounce[player] = true
+
+          -- 既に同じチェックポイントに到達済みならスキップ
+          if playerCheckpoints[player] == checkpoint then
+              task.delay(DEBOUNCE_TIME, function()
+                  debounce[player] = false
+              end)
+              return
+          end
+
+          -- リスポーン地点を更新
+          player.RespawnLocation = checkpoint
+          playerCheckpoints[player] = checkpoint
+
+          -- フィードバック（視覚 + 音）
+          local sound = checkpoint:FindFirstChild("CheckpointSound")
+          if sound then
+              sound:Play()
+          end
+
+          -- 色を一時的に変更（到達演出）
+          local originalColor = checkpoint.BrickColor
+          checkpoint.BrickColor = BrickColor.new("Lime green")
+          task.delay(0.5, function()
+              checkpoint.BrickColor = originalColor
+          end)
+
+          print(string.format("[Checkpoint] %s reached %s",
+              player.Name, checkpoint.Name))
+
+          task.delay(DEBOUNCE_TIME, function()
+              debounce[player] = false
+          end)
+      end
+  end
+
+  local function setupCheckpoint(checkpoint)
+      checkpoint.Touched:Connect(onCheckpointTouched(checkpoint))
+  end
+
+  -- 既存のチェックポイントをセットアップ
+  for _, cp in ipairs(CollectionService:GetTagged(TAG_CHECKPOINT)) do
+      setupCheckpoint(cp)
+  end
+
+  -- プレイヤー退出時のクリーンアップ
+  Players.PlayerRemoving:Connect(function(player)
+      playerCheckpoints[player] = nil
+      debounce[player] = nil
+  end)
+  ────────────────────────────────────────────────────────────
+
+【4.3 強制移動システムの実装】
+
+  ────────────────────────────────────────────────────────────
+  -- ConveyorHandler.lua
+  -- 強制移動の中央管理
+  ────────────────────────────────────────────────────────────
+  local CollectionService = game:GetService("CollectionService")
+  local Debris = game:GetService("Debris")
+
+  local TAG_CONVEYOR = "Conveyor"
+  local DEFAULT_SPEED = 10
+  local VELOCITY_LIFETIME = 0.1
+
+  local function getConveyorDirection(conveyor)
+      -- パーツのLookVector（前方向）を移動方向とする
+      return conveyor.CFrame.LookVector
+  end
+
+  local function onConveyorTouched(conveyor)
+      local speed = conveyor:GetAttribute("Speed") or DEFAULT_SPEED
+      local direction = getConveyorDirection(conveyor)
+
+      return function(hit)
+          local humanoid = hit.Parent:FindFirstChildOfClass("Humanoid")
+          if not humanoid then return end
+
+          local hrp = hit.Parent:FindFirstChild("HumanoidRootPart")
+          if not hrp then return end
+
+          -- 既存のBodyVelocityを削除
+          local existingBV = hrp:FindFirstChild("ConveyorVelocity")
+          if existingBV then
+              existingBV:Destroy()
+          end
+
+          -- 新しいBodyVelocityを作成
+          local bv = Instance.new("BodyVelocity")
+          bv.Name = "ConveyorVelocity"
+          bv.MaxForce = Vector3.new(1e5, 0, 1e5)
+          bv.Velocity = direction * speed
+          bv.Parent = hrp
+
+          Debris:AddItem(bv, VELOCITY_LIFETIME)
+      end
+  end
+
+  local function setupConveyor(conveyor)
+      conveyor.Touched:Connect(onConveyorTouched(conveyor))
+  end
+
+  for _, conveyor in ipairs(CollectionService:GetTagged(TAG_CONVEYOR)) do
+      setupConveyor(conveyor)
+  end
+  ────────────────────────────────────────────────────────────
+
+  パーツ側の設定：
+  - タグ「Conveyor」を追加
+  - Attribute「Speed」で速度を個別設定可能
+  - パーツの向き（CFrame）が移動方向になる
+
+【4.4 ジャンプブーストシステムの実装】
+
+  ────────────────────────────────────────────────────────────
+  -- JumpBoostHandler.lua
+  -- ジャンプブーストの中央管理
+  ────────────────────────────────────────────────────────────
+  local CollectionService = game:GetService("CollectionService")
+  local Players = game:GetService("Players")
+
+  local TAG_JUMP_PAD = "JumpPad"
+  local DEFAULT_BOOST_POWER = 100
+  local DEFAULT_DURATION = 3
+  local DEFAULT_JUMP_POWER = 50
+
+  local activeBoosts = {}  -- プレイヤーごとのブースト状態
+
+  local function applyJumpBoost(player, humanoid, boostPower, duration)
+      -- 既にブースト中なら延長のみ
+      if activeBoosts[player] then
+          activeBoosts[player].endTime = tick() + duration
+          return
+      end
+
+      -- ブースト適用
+      humanoid.JumpPower = boostPower
+      activeBoosts[player] = {
+          humanoid = humanoid,
+          endTime = tick() + duration
+      }
+
+      -- フィードバック
+      print(string.format("[JumpBoost] %s activated (Power: %d, Duration: %ds)",
+          player.Name, boostPower, duration))
+
+      -- 終了処理
+      task.spawn(function()
+          while activeBoosts[player] and tick() < activeBoosts[player].endTime do
+              task.wait(0.1)
+          end
+
+          if activeBoosts[player] and activeBoosts[player].humanoid then
+              activeBoosts[player].humanoid.JumpPower = DEFAULT_JUMP_POWER
+              print(string.format("[JumpBoost] %s deactivated", player.Name))
+          end
+          activeBoosts[player] = nil
+      end)
+  end
+
+  local function onJumpPadTouched(jumpPad)
+      local boostPower = jumpPad:GetAttribute("BoostPower") or DEFAULT_BOOST_POWER
+      local duration = jumpPad:GetAttribute("Duration") or DEFAULT_DURATION
+
+      return function(hit)
+          local humanoid = hit.Parent:FindFirstChildOfClass("Humanoid")
+          if not humanoid then return end
+
+          local player = Players:GetPlayerFromCharacter(hit.Parent)
+          if not player then return end
+
+          applyJumpBoost(player, humanoid, boostPower, duration)
+      end
+  end
+
+  local function setupJumpPad(jumpPad)
+      jumpPad.Touched:Connect(onJumpPadTouched(jumpPad))
+  end
+
+  for _, pad in ipairs(CollectionService:GetTagged(TAG_JUMP_PAD)) do
+      setupJumpPad(pad)
+  end
+
+  Players.PlayerRemoving:Connect(function(player)
+      activeBoosts[player] = nil
+  end)
+  ────────────────────────────────────────────────────────────
+
+================================================================================
+■ PHASE 5：ビジュアルポリッシュ（所要時間：1.5時間）
+================================================================================
+
+【5.1 視覚的階層の構築】
+
+  プレイヤーの視線を誘導する：
+
+  ┌────────────────────────────────────────────────────────────┐
+  │ 重要度に応じた視覚的強調                                   │
+  ├────────────────────────────────────────────────────────────┤
+  │ 最重要（目立つ）：ゴール、チェックポイント                 │
+  │   → Neonマテリアル、明るい色、大きめサイズ                │
+  │                                                            │
+  │ 重要（認識できる）：ギミック、危険パーツ                   │
+  │   → 特徴的な色、適度なコントラスト                        │
+  │                                                            │
+  │ 普通（背景的）：通常足場                                   │
+  │   → 落ち着いた色、環境に馴染む                            │
+  └────────────────────────────────────────────────────────────┘
+
+【5.2 マテリアルによる情報伝達】
+
+  マテリアルで「触る前に」性質を伝える：
+
+  ┌──────────────┬─────────────────────────────────────────────┐
+  │ マテリアル   │ 伝えるメッセージ                             │
+  ├──────────────┼─────────────────────────────────────────────┤
+  │ SmoothPlastic│ 標準的、安全                                 │
+  │ DiamondPlate │ 機械的、動く可能性                           │
+  │ Neon         │ 特殊効果、重要                               │
+  │ ForceField   │ セーブポイント、安全地帯                     │
+  │ Slate/Rock   │ 自然、静的                                   │
+  │ Ice          │ 滑る（将来的な拡張）                         │
+  └──────────────┴─────────────────────────────────────────────┘
+
+【5.3 ライティング設計】
+
+  1. 全体照明の設定：
+     - Lighting.Ambient：薄い青（0.3, 0.3, 0.4）
+     - Lighting.Brightness：1.5
+     - Lighting.ClockTime：14（午後の明るさ）
+
+  2. ポイントライトの配置：
+     - 各チェックポイントの上に緑のライト
+     - ゴールに金色のライト
+     - 危険エリアに赤いライト（薄め）
+
+【5.4 サウンドデザイン】
+
+  音の配置戦略：
+
+  ┌──────────────┬─────────────────────────────────────────────┐
+  │ イベント     │ サウンド                                     │
+  ├──────────────┼─────────────────────────────────────────────┤
+  │ チェックポイント│ 達成感のある音（ピコン、キラキラ）       │
+  │ 死亡         │ 短い失敗音（長い音はNG→テンポが悪くなる）   │
+  │ ジャンプブースト│ パワーアップ音                           │
+  │ 強制移動     │ 機械音（ループ）                             │
+  │ ゴール       │ 豪華な達成音、ファンファーレ                 │
+  └──────────────┴─────────────────────────────────────────────┘
+
+  サウンドID例（Roblox標準）：
+  - 成功音：rbxassetid://6023426923
+  - 失敗音：rbxassetid://4612373233
+  - パワーアップ：rbxassetid://5744296243
+
+================================================================================
+■ PHASE 6：テストと品質保証（所要時間：1.5時間）
+================================================================================
+
+【6.1 テストマトリクス】
+
+  全機能を網羅的にテスト：
+
+  ┌────────────────┬────────────────────────────────────────────┐
+  │ テスト項目     │ 確認内容                                   │
+  ├────────────────┼────────────────────────────────────────────┤
+  │ スポーン       │ ゲーム開始時に正しい位置に出現             │
+  │ 移動           │ WASD/スペースで正常に動作                  │
+  │ Kill Part      │ 触れたら必ず死亡                           │
+  │ リスポーン     │ 死亡後、最新のCPから復活                   │
+  │ CP更新         │ 触れるとリスポーン地点が更新               │
+  │ CP重複         │ 同じCPに複数回触れても問題なし             │
+  │ 強制移動       │ 一定速度で正しい方向に移動                 │
+  │ 強制移動連続   │ 連続で乗っても動作安定                     │
+  │ ジャンプブースト│ 乗った瞬間にジャンプ力UP                  │
+  │ ブースト解除   │ 一定時間後に元に戻る                       │
+  │ ブースト中死亡 │ 死亡→復活後は通常ジャンプ力               │
+  │ 全コースクリア │ スタート→ゴールまで到達可能               │
+  └────────────────┴────────────────────────────────────────────┘
+
+【6.2 エッジケーステスト】
+
+  通常プレイでは起きにくい状況をテスト：
+
+  □ 素早く連続でチェックポイントを通過
+  □ ジャンプブースト中に死亡
+  □ 強制移動中にジャンプ
+  □ 強制移動パーツの端から落下
+  □ チェックポイント上で待機し続ける
+  □ 壁際でのジャンプ
+  □ 複数プレイヤー同時プレイ（Localテスト）
+
+【6.3 難易度テスト】
+
+  ペルソナ別にテスト：
+
+  □ 初心者ペルソナ：
+    - ゲーム経験が少ない10歳の子供
+    - 初級を30秒以内にクリアできるか
+    - 中級で何度か失敗しても諦めずに進めるか
+
+  □ 中級者ペルソナ：
+    - Obby経験者の中学生
+    - 全コース5分以内にクリア可能か
+    - 簡単すぎて退屈しないか
+
+【6.4 第三者テスト】
+
+  可能であれば他の人にプレイしてもらう：
+
+  観察ポイント：
+  - どこで迷っているか
+  - どこで何度も失敗しているか
+  - イライラしている様子はないか
+  - つまらなそうにしていないか
+
+  質問：
+  - 難しかった場所は？
+  - わかりにくかった場所は？
+  - 楽しかったか？（1〜10点）
+
+================================================================================
+■ PHASE 7：最終チェックと提出（所要時間：30分）
+================================================================================
+
+【7.1 提出前最終チェックリスト】
+
+  ■ 構造・設定
+  □ 全パーツがAnchored=True
+  □ フォルダ構造が整理されている
+  □ 不要なパーツが残っていない
+  □ スクリプトにエラーがない（Output確認）
+
+  ■ ゲームプレイ
+  □ スタートからゴールまでクリア可能
+  □ 全チェックポイントが動作
+  □ 全ギミックが動作
+  □ 難易度が適切
+
+  ■ ビジュアル
+  □ 色に統一感がある
+  □ 危険/安全が視覚的に区別できる
+  □ 次に進む方向がわかる
+
+  ■ 要件充足
+  □ チェックポイントエリア：あり
+  □ 初級エリア：あり、30秒以内クリア可能
+  □ 中級エリア：あり、初級より難しい
+  □ 強制移動エリア：あり、速度7〜15
+  □ 死亡パーツエリア：あり、触れると死亡
+  □ 高ジャンプエリア：あり、元に戻る
+
+【7.2 最終保存】
+
+  1. File → Save to Roblox（クラウド保存）
+  2. File → Save to File（ローカルバックアップ）
+  3. ファイル名に日付を含める（Obby_課題_20241215.rbxl）
+
+================================================================================
+■ プロの時間配分まとめ
+================================================================================
+
+  ┌────────────────────┬─────────────────────────────────────────┐
+  │ フェーズ           │ 所要時間                                 │
+  ├────────────────────┼─────────────────────────────────────────┤
+  │ PHASE 1：要件分析  │ 30分                                     │
+  │ PHASE 2：設計      │ 1時間                                    │
+  │ PHASE 3：プロトタイプ│ 2時間                                  │
+  │ PHASE 4：実装      │ 3時間                                    │
+  │ PHASE 5：ビジュアル│ 1.5時間                                  │
+  │ PHASE 6：テスト    │ 1.5時間                                  │
+  │ PHASE 7：最終確認  │ 30分                                     │
+  ├────────────────────┼─────────────────────────────────────────┤
+  │ 合計               │ 10時間                                   │
+  └────────────────────┴─────────────────────────────────────────┘
+
+  ★プロの特徴：
+  - 実装前の「設計」に20%の時間を投資
+  - テストに15%の時間を確保
+  - 「作る前に考える」「作りながらテストする」
+
+================================================================================
+■ 付録：プロが使うツール・技術
+================================================================================
+
+【CollectionServiceによるタグ管理】
+
+  パーツにタグを付けて一括管理：
+
+  1. View → Tag Editor を開く
+  2. パーツを選択してタグを追加
+     - Kill Part → 「KillPart」タグ
+     - Checkpoint → 「Checkpoint」タグ
+     - Conveyor → 「Conveyor」タグ
+     - Jump Pad → 「JumpPad」タグ
+
+  3. スクリプトから CollectionService:GetTagged() で取得
+
+【Attributeによるパラメータ管理】
+
+  パーツごとに異なるパラメータを設定：
+
+  1. プロパティ → Attributes セクション
+  2. Add Attribute で追加
+     - Conveyor → Speed (Number) = 10
+     - JumpPad → BoostPower (Number) = 100
+     - JumpPad → Duration (Number) = 3
+
+  3. スクリプトから part:GetAttribute("Speed") で取得
+
+【AI活用のポイント】
+
+  プロはAIを「コード生成機」ではなく「相談相手」として使う：
+
+  ・設計段階でアーキテクチャを相談
+  ・実装で詰まった時にエラー原因を分析
+  ・コードレビューを依頼
+  ・パフォーマンス改善案を相談
+
+  NGな使い方：
+  ・理解せずにコピペ
+  ・テストせずに本番適用
+
+================================================================================
+以上
+================================================================================
